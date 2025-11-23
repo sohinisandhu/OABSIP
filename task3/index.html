@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Convert temperatures between Celsius, Fahrenheit, and Kelvin with real-time conversion">
+  <title>Temperature Converter</title>
+  <style>
+    body {
+      background: #f8f9fa;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      background: #fff;
+      max-width: 350px;
+      margin: 60px auto 0 auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      padding: 32px 24px 28px 24px;
+    }
+    h2 {
+      color: #222;
+      margin-bottom: 24px;
+      font-weight: 500;
+      font-size: 1.35em;
+      letter-spacing: 0.04em;
+    }
+    .input-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 6px;
+      font-size: 1em;
+      color: #333;
+    }
+    select, input[type="number"] {
+      padding: 8px 9px;
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      font-size: 1em;
+      font-family: inherit;
+      background: #fcfcfd;
+      color: #222;
+      transition: border 0.2s;
+    }
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border: 1.5px solid #888;
+      background: #f0f0f2;
+    }
+    button {
+      background: #1761a0;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 11px 0;
+      width: 100%;
+      font-size: 1em;
+      font-weight: 500;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover, button:focus {
+      background: #104266;
+    }
+    .result {
+      margin-top: 26px;
+      font-size: 1.12em;
+      color: #186151;
+      font-weight: 500;
+      min-height: 1.3em;
+      letter-spacing: 0.01em;
+    }
+    .error {
+      color: #bd2323;
+      font-size: 1em;
+      font-weight: 400;
+      min-height: 1.1em;
+      padding-top: 8px;
+    }
+    .swap-btn {
+      background: #6c757d;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2em;
+      cursor: pointer;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .swap-btn:hover {
+      background: #5a6268;
+      transform: rotate(180deg);
+    }
+    .copy-btn {
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 0.9em;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover {
+      background: #218838;
+    }
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+    .real-time-badge {
+      display: inline-block;
+      background: #17a2b8;
+      color: #fff;
+      font-size: 0.75em;
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #6c757d;
+      cursor: pointer;
+      font-size: 1.2em;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .input-wrapper:hover .clear-btn {
+      display: flex;
+    }
+    .clear-btn:hover {
+      color: #dc3545;
+    }
+    @media (max-width: 480px) {
+      .container {
+        margin: 20px auto;
+        padding: 24px 20px;
+      }
+      h2 {
+        font-size: 1.2em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Temperature Converter <span class="real-time-badge">Real-time</span></h2>
+    <div class="input-group">
+      <label for="tempInput">Temperature:</label>
+      <div class="input-wrapper">
+        <input id="tempInput" type="number" step="any" placeholder="Enter temperature" aria-label="Temperature input">
+        <button class="clear-btn" id="clearBtn" aria-label="Clear input" title="Clear">×</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="inputUnit">From:</label>
+      <select id="inputUnit" aria-label="From unit">
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+        <option value="K">Kelvin (K)</option>
+      </select>
+    </div>
+    <div style="text-align: center;">
+      <button class="swap-btn" id="swapBtn" aria-label="Swap units" title="Swap units">⇅</button>
+    </div>
+    <div class="input-group">
+      <label for="outputUnit">To:</label>
+      <select id="outputUnit" aria-label="To unit">
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+        <option value="K">Kelvin (K)</option>
+      </select>
+    </div>
+    <button id="convertBtn">Convert</button>
+    <div class="error" id="errorMsg" role="alert"></div>
+    <div class="result" id="result" role="status"></div>
+    <button class="copy-btn" id="copyBtn" style="display: none;">Copy Result</button>
+  </div>
+  <script>
+    const tempInput = document.getElementById('tempInput');
+    const inputUnit = document.getElementById('inputUnit');
+    const outputUnit = document.getElementById('outputUnit');
+    const convertBtn = document.getElementById('convertBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultDiv = document.getElementById('result');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const unitSymbols = {C: "°C", F: "°F", K: "K"};
+
+    function convertTemperature(value, from, to) {
+      let tempC;
+      if (from === "C") tempC = value;
+      else if (from === "F") tempC = (value - 32) * 5/9;
+      else if (from === "K") tempC = value - 273.15;
+
+      let result;
+      if (to === "C") result = tempC;
+      else if (to === "F") result = (tempC * 9/5) + 32;
+      else if (to === "K") result = tempC + 273.15;
+
+      return result;
+    }
+
+    function performConversion() {
+      const value = tempInput.value.trim();
+      errorMsg.textContent = "";
+      resultDiv.textContent = "";
+      copyBtn.style.display = "none";
+
+      if (value === "") {
+        return;
+      }
+
+      if (isNaN(value)) {
+        errorMsg.textContent = "Please enter a valid number.";
+        return;
+      }
+
+      const inputUnitVal = inputUnit.value;
+      const outputUnitVal = outputUnit.value;
+
+      if (inputUnitVal === outputUnitVal) {
+        errorMsg.textContent = "Please select different units to convert.";
+        return;
+      }
+
+      const inputNumber = parseFloat(value);
+      const converted = convertTemperature(inputNumber, inputUnitVal, outputUnitVal);
+      const resultText = `${converted.toFixed(2)} ${unitSymbols[outputUnitVal]}`;
+      resultDiv.textContent = resultText;
+      copyBtn.style.display = "inline-block";
+    }
+
+    // Real-time conversion on input
+    let conversionTimeout;
+    tempInput.addEventListener('input', () => {
+      clearTimeout(conversionTimeout);
+      conversionTimeout = setTimeout(performConversion, 300);
+    });
+
+    // Convert on unit change
+    inputUnit.addEventListener('change', performConversion);
+    outputUnit.addEventListener('change', performConversion);
+
+    // Convert button click
+    convertBtn.addEventListener('click', performConversion);
+
+    // Swap units
+    swapBtn.addEventListener('click', () => {
+      const temp = inputUnit.value;
+      inputUnit.value = outputUnit.value;
+      outputUnit.value = temp;
+      performConversion();
+    });
+
+    // Clear input
+    clearBtn.addEventListener('click', () => {
+      tempInput.value = "";
+      tempInput.focus();
+      errorMsg.textContent = "";
+      resultDiv.textContent = "";
+      copyBtn.style.display = "none";
+    });
+
+    // Copy result
+    copyBtn.addEventListener('click', async () => {
+      const resultText = resultDiv.textContent;
+      if (resultText) {
+        try {
+          await navigator.clipboard.writeText(resultText);
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = "Copied!";
+          copyBtn.style.background = "#218838";
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+            copyBtn.style.background = "#28a745";
+          }, 2000);
+        } catch (err) {
+          // Fallback for older browsers
+          const textArea = document.createElement('textarea');
+          textArea.value = resultText;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy Result";
+          }, 2000);
+        }
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Enter key to convert
+      if (e.key === 'Enter' && document.activeElement === tempInput) {
+        e.preventDefault();
+        performConversion();
+      }
+      // Escape to clear
+      if (e.key === 'Escape' && document.activeElement === tempInput) {
+        tempInput.value = "";
+        errorMsg.textContent = "";
+        resultDiv.textContent = "";
+        copyBtn.style.display = "none";
+      }
+      // Ctrl/Cmd + S to swap
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        swapBtn.click();
+      }
+    });
+
+    // Focus input on load
+    tempInput.focus();
+  </script>
+</body>
+</html>
